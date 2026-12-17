@@ -1,0 +1,9 @@
+{
+  "urlBoutique": "http://localhost:3000",
+  "cleBackOffice": "demo-backoffice-cle-fictive",
+  "bugs": {
+    "totalCommande": false,
+    "adresseLivraison": false,
+    "notificationClient": false
+  }
+}
