@@ -1,0 +1,4 @@
+node_modules/
+rapport-playwright/
+test-results/
+.DS_Store

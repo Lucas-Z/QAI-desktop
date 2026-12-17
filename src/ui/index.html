@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'">
+  <title>Gestion des commandes · La Petite Boutique</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Écran 1 : connexion opérateur -->
+<section id="ecran-connexion" class="ecran-connexion" data-testid="ecran-connexion">
+  <form class="carte-connexion" data-testid="formulaire-connexion" novalidate>
+    <div class="marque"><span class="pastille-marque">P</span><div><strong>La Petite Boutique</strong><small>Gestion des commandes</small></div></div>
+    <h1>Connexion opérateur</h1>
+    <label for="email">Identifiant</label>
+    <input id="email" type="email" data-testid="champ-identifiant" autocomplete="username">
+    <label for="mdp">Mot de passe</label>
+    <input id="mdp" type="password" data-testid="champ-mot-de-passe" autocomplete="current-password">
+    <p class="erreur" data-testid="erreur-connexion"></p>
+    <button type="submit" data-testid="bouton-connexion">Se connecter</button>
+    <p class="aide">Compte de démonstration fictif : preparateur@boutique.test / Prepa1234!</p>
+  </form>
+</section>
+
+<!-- Écran 2 et 3 : application -->
+<div id="appli" class="appli" data-testid="appli" hidden>
+  <aside class="barre">
+    <div class="marque"><span class="pastille-marque">P</span><div><strong>La Petite Boutique</strong><small>Gestion des commandes</small></div></div>
+    <nav>
+      <button class="nav actif" data-testid="nav-commandes">Commandes</button>
+    </nav>
+    <div class="pied-barre">
+      <p class="operateur">Opérateur<br><strong data-testid="nom-operateur"></strong></p>
+      <button class="lien" data-testid="bouton-deconnexion">Se déconnecter</button>
+      <p class="connexion-boutique" data-testid="url-boutique"></p>
+    </div>
+  </aside>
+
+  <main>
+    <p class="bandeau-erreur" data-testid="erreur-boutique" hidden></p>
+
+    <!-- Liste des commandes -->
+    <section id="vue-liste" data-testid="vue-liste">
+      <header class="entete">
+        <div>
+          <h1>Commandes</h1>
+          <p class="sous-titre"><span data-testid="compteur-a-preparer">0</span> commande(s) à préparer</p>
+        </div>
+        <button class="secondaire" data-testid="bouton-actualiser">Actualiser</button>
+      </header>
+      <div class="filtres">
+        <input type="search" placeholder="Rechercher un numéro ou un client" data-testid="recherche">
+        <select data-testid="filtre-statut">
+          <option value="">Tous les statuts</option>
+          <option value="À préparer">À préparer</option>
+          <option value="Expédiée">Expédiée</option>
+        </select>
+      </div>
+      <table>
+        <thead><tr><th>N° de commande</th><th>Date</th><th>Client</th><th>Ville</th><th class="nombre">Total</th><th>Statut</th></tr></thead>
+        <tbody data-testid="lignes-commandes"></tbody>
+      </table>
+      <p class="vide" data-testid="aucune-commande" hidden>Aucune commande à afficher.</p>
+    </section>
+
+    <!-- Détail d'une commande -->
+    <section id="vue-detail" data-testid="vue-detail" hidden>
+      <button class="lien retour" data-testid="retour-liste">← Retour aux commandes</button>
+      <header class="entete">
+        <div>
+          <h1>Commande <span data-testid="detail-numero"></span></h1>
+          <p class="sous-titre">Reçue le <span data-testid="detail-date"></span></p>
+        </div>
+        <span class="statut" data-testid="detail-statut"></span>
+      </header>
+
+      <div class="grille">
+        <div class="carte">
+          <h2>Client</h2>
+          <p><strong data-testid="detail-client-nom"></strong><br><span data-testid="detail-client-email"></span></p>
+          <h3>Adresse de livraison</h3>
+          <p data-testid="detail-adresse"></p>
+        </div>
+        <div class="carte">
+          <h2>Articles</h2>
+          <table class="compacte">
+            <thead><tr><th>Produit</th><th class="nombre">Qté</th><th class="nombre">Prix</th><th class="nombre">Total</th></tr></thead>
+            <tbody data-testid="detail-lignes"></tbody>
+          </table>
+          <div class="montants">
+            <div><span>Sous-total</span><span data-testid="detail-sous-total"></span></div>
+            <div><span>Livraison</span><span data-testid="detail-livraison"></span></div>
+            <div class="total"><span>Total</span><span data-testid="detail-total"></span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Expédition -->
+      <form class="carte expedition" data-testid="formulaire-expedition" novalidate hidden>
+        <h2>Expédier la commande</h2>
+        <div class="rangee">
+          <div class="champ">
+            <label for="transporteur">Transporteur</label>
+            <select id="transporteur" data-testid="champ-transporteur">
+              <option value="">Choisir…</option>
+              <option>Colissimo</option>
+              <option>Chronopost</option>
+              <option>Mondial Relay</option>
+            </select>
+          </div>
+          <div class="champ"><label for="exp-nom">Destinataire</label><input id="exp-nom" data-testid="exp-nom"></div>
+        </div>
+        <div class="rangee">
+          <div class="champ large"><label for="exp-adresse">Adresse</label><input id="exp-adresse" data-testid="exp-adresse"></div>
+          <div class="champ"><label for="exp-cp">Code postal</label><input id="exp-cp" data-testid="exp-codePostal"></div>
+          <div class="champ"><label for="exp-ville">Ville</label><input id="exp-ville" data-testid="exp-ville"></div>
+        </div>
+        <label class="case"><input type="checkbox" id="notifier" data-testid="case-notifier" checked> Informer le client par e-mail du départ de sa commande</label>
+        <p class="erreur" data-testid="erreur-expedition"></p>
+        <button type="submit" data-testid="bouton-expedier">Expédier la commande</button>
+      </form>
+
+      <div class="carte expediee" data-testid="bloc-expedition" hidden>
+        <h2>Expédition</h2>
+        <p data-testid="message-expedition" class="succes"></p>
+        <p>Transporteur : <strong data-testid="expedition-transporteur"></strong> · n° de suivi <code data-testid="expedition-numero-suivi"></code></p>
+        <p>Expédiée à : <span data-testid="expedition-adresse"></span></p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

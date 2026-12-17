@@ -1,0 +1,22 @@
+{
+  "name": "qai-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Appli desktop de gestion des commandes de La Petite Boutique, tests desktop et SIT Playwright (démo Q-AI)",
+  "main": "src/main.js",
+  "scripts": {
+    "installer": "npm install && npx playwright install chromium",
+    "start": "electron .",
+    "start:bugs": "cross-env BUGS=tous electron .",
+    "test": "playwright test",
+    "test:desktop": "playwright test --project=desktop",
+    "test:sit": "playwright test --project=sit",
+    "test:bugs": "cross-env BUGS=tous playwright test",
+    "rapport": "playwright show-report rapport-playwright"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "cross-env": "^7.0.3",
+    "electron": "^45.8.1"
+  }
+}

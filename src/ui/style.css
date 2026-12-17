@@ -1,0 +1,85 @@
+/* Appli desktop « Gestion des commandes » : même univers que la boutique (ivoire, encre, terracotta),
+   mais une mise en page d'outil métier : barre latérale, tableaux denses, aucune police externe. */
+:root {
+  --fond: #f6f1ea; --surface: #fffdf9; --encre: #1f2a2e; --encre-douce: #5d6669; --trait: #e6ddd1;
+  --accent: #b8553a; --accent-fonce: #96432c; --succes: #3f6b4f; --succes-fond: #e7efe6;
+  --alerte: #a3343f; --alerte-fond: #f8e6e5; --ombre: 0 1px 2px rgba(31,42,46,.05), 0 8px 24px -12px rgba(31,42,46,.18);
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body { font-family: var(--sans); background: var(--fond); color: var(--encre); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+h1, h2 { font-family: var(--serif); font-weight: 600; letter-spacing: -.01em; margin: 0; }
+h1 { font-size: 1.8rem; }
+h2 { font-size: 1.15rem; margin-bottom: 12px; }
+h3 { font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; color: var(--encre-douce); margin: 18px 0 6px; }
+code { background: #efe7dc; padding: 2px 6px; border-radius: 6px; }
+
+button { font: inherit; cursor: pointer; border: 0; border-radius: 10px; padding: 10px 18px; background: var(--accent); color: #fff; font-weight: 600; }
+button:hover { background: var(--accent-fonce); }
+button:disabled { opacity: .6; cursor: wait; }
+button.secondaire { background: transparent; color: var(--encre); border: 1px solid var(--encre); }
+button.secondaire:hover { background: var(--encre); color: #fff; }
+button.lien { background: none; color: inherit; padding: 0; font-weight: 500; text-decoration: underline; }
+input, select { font: inherit; padding: 9px 12px; border: 1px solid var(--trait); border-radius: 10px; background: #fff; color: var(--encre); width: 100%; }
+input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+label { display: block; font-weight: 600; font-size: .85rem; margin: 12px 0 4px; }
+.erreur { color: var(--alerte); min-height: 1.2em; margin: 10px 0; }
+.succes { background: var(--succes-fond); color: var(--succes); padding: 10px 14px; border-radius: 10px; }
+
+/* Marque */
+.marque { display: flex; align-items: center; gap: 10px; }
+.marque small { display: block; font-size: .75rem; opacity: .75; }
+.pastille-marque { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #fff; font-family: var(--serif); font-style: italic; font-weight: 700; }
+
+/* Connexion */
+.ecran-connexion { min-height: 100%; display: grid; place-items: center; padding: 24px;
+  background: radial-gradient(circle at 20% 20%, #efe2d2, transparent 50%), var(--fond); }
+.carte-connexion { width: 380px; background: var(--surface); border: 1px solid var(--trait); border-radius: 20px; padding: 32px; box-shadow: var(--ombre); }
+.carte-connexion h1 { margin: 24px 0 8px; font-size: 1.6rem; }
+.carte-connexion button { width: 100%; margin-top: 4px; }
+.aide { color: var(--encre-douce); font-size: .8rem; margin: 16px 0 0; }
+
+/* Application */
+.appli { display: grid; grid-template-columns: 230px 1fr; height: 100%; }
+.barre { background: var(--encre); color: #efe7dc; padding: 22px 16px; display: flex; flex-direction: column; gap: 28px; }
+.barre nav { display: flex; flex-direction: column; gap: 4px; }
+.barre .nav { text-align: left; background: transparent; color: #efe7dc; font-weight: 500; }
+.barre .nav.actif, .barre .nav:hover { background: rgba(255,255,255,.1); }
+.pied-barre { margin-top: auto; font-size: .82rem; }
+.pied-barre .operateur { margin: 0 0 8px; opacity: .85; }
+.connexion-boutique { opacity: .55; margin: 14px 0 0; word-break: break-all; }
+main { overflow: auto; padding: 28px 36px 48px; }
+.bandeau-erreur { background: var(--alerte-fond); color: var(--alerte); padding: 12px 16px; border-radius: 10px; margin: 0 0 18px; font-weight: 600; }
+.entete { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 20px; }
+.sous-titre { color: var(--encre-douce); margin: 4px 0 0; }
+.filtres { display: grid; grid-template-columns: 1fr 220px; gap: 12px; margin-bottom: 14px; }
+
+table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--trait); border-radius: 14px; overflow: hidden; box-shadow: var(--ombre); }
+th { text-align: left; font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: var(--encre-douce); background: #f3ece2; padding: 10px 14px; }
+td { padding: 11px 14px; border-top: 1px solid var(--trait); font-variant-numeric: tabular-nums; }
+tbody tr[data-numero] { cursor: pointer; }
+tbody tr[data-numero]:hover { background: #fbf6ef; }
+.nombre { text-align: right; }
+table.compacte { box-shadow: none; }
+table.compacte td, table.compacte th { padding: 7px 10px; }
+.vide { color: var(--encre-douce); text-align: center; padding: 24px; }
+.statut { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .8rem; font-weight: 700; background: #fbe9dc; color: var(--accent-fonce); }
+.statut.expediee { background: var(--succes-fond); color: var(--succes); }
+
+/* Détail */
+.retour { margin-bottom: 14px; color: var(--encre-douce); }
+.grille { display: grid; grid-template-columns: 1fr 1.4fr; gap: 18px; }
+.carte { background: var(--surface); border: 1px solid var(--trait); border-radius: 16px; padding: 20px 22px; box-shadow: var(--ombre); }
+.carte p { margin: 0 0 6px; }
+.montants { margin-top: 12px; }
+.montants div { display: flex; justify-content: space-between; padding: 4px 10px; font-variant-numeric: tabular-nums; }
+.montants .total { border-top: 1px solid var(--trait); margin-top: 6px; padding-top: 10px; font-weight: 700; font-size: 1.1rem; }
+.expedition, .expediee { margin-top: 18px; }
+.rangee { display: flex; gap: 14px; }
+.rangee .champ { flex: 1; }
+.rangee .champ.large { flex: 2; }
+.case { display: flex; align-items: center; gap: 8px; font-weight: 500; margin: 16px 0 0; }
+.case input { width: auto; }
