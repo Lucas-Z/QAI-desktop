@@ -94,3 +94,18 @@ tests/sit/         tests d'intégration site → appli (SIT-xx)
 tests/outils.js    lancement de l'appli, données fictives, actions communes
 captures/          captures d'écran de l'appli et du site
 ```
+
+## Rapport Q-AI et tickets Jira
+Dans le rapport Q-AI (`npm run rapport`), chaque anomalie propose :
+- **Créer le ticket Jira** : ouvre le formulaire de création de Jira déjà rempli avec le titre, la priorité, les étapes, le résultat attendu et le résultat obtenu. Le développeur vérifie puis clique sur Créer, avec son propre compte : aucune clé API. Les captures sont à glisser à la main depuis le rapport.
+- **Copier pour Jira** : copie le même texte, à coller dans un ticket (solution de secours).
+
+Pour brancher le Jira d'un client, renseigner dans `playwright.config.js` (option `jira` du rapport) ou en variables d'environnement :
+
+| Réglage | Variable | Où le trouver |
+|---|---|---|
+| `site` | `JIRA_SITE` | adresse du Jira, par exemple `https://mon-equipe.atlassian.net` |
+| `idProjet` | `JIRA_ID_PROJET` | identifiant numérique du projet : `<site>/rest/api/2/project/<CLÉ>` → champ `id` |
+| `idTypeTicket` | `JIRA_ID_TYPE_TICKET` | identifiant du type « Bug » : `<site>/rest/api/2/issuetype` → champ `id` |
+
+Les valeurs livrées sont fictives : sans Jira branché, le bouton ouvre une adresse qui n'existe pas.

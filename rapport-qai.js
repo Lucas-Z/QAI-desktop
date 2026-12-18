@@ -3,8 +3,16 @@
 // verdict de mise en production, indicateurs, anomalies par priorité, résultat attendu / constaté, captures.
 // Le rapport technique Playwright reste disponible à côté pour les traces (npm run rapport).
 //
+// Chaque anomalie a un bouton « Créer le ticket Jira » qui ouvre le formulaire de création de Jira déjà
+// rempli (titre, priorité, étapes, attendu / obtenu), et un bouton « Copier pour Jira » en secours.
+// Aucune clé API : le développeur crée le ticket avec son propre compte Jira.
+//
 // Utilisation dans playwright.config.js :
-//   reporter: [['./rapport-qai.js', { application: 'La Petite Boutique', dossier: 'rapport-qai' }]]
+//   reporter: [['./rapport-qai.js', {
+//     application: 'La Petite Boutique',
+//     jira: { site: 'https://mon-equipe.atlassian.net', idProjet: '10000', idTypeTicket: '10004' },
+//   }]]
+// Les réglages Jira peuvent aussi venir des variables JIRA_SITE, JIRA_ID_PROJET, JIRA_ID_TYPE_TICKET.
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -18,6 +26,16 @@ class RapportQai {
       scenarios: 'SCENARIOS.md',
       rapportTechnique: '../rapport-playwright/index.html',
       ...options,
+    };
+    // Jira : valeurs d'exemple fictives, à remplacer par celles du client (voir README).
+    this.options.jira = {
+      site: 'https://votre-equipe.atlassian.net',
+      idProjet: '10000',
+      idTypeTicket: '10004',
+      ...(options.jira || {}),
+      ...(process.env.JIRA_SITE ? { site: process.env.JIRA_SITE } : {}),
+      ...(process.env.JIRA_ID_PROJET ? { idProjet: process.env.JIRA_ID_PROJET } : {}),
+      ...(process.env.JIRA_ID_TYPE_TICKET ? { idTypeTicket: process.env.JIRA_ID_TYPE_TICKET } : {}),
     };
     this.resultats = [];
   }
@@ -131,7 +149,48 @@ function resumerErreur(texte) {
   return { texte: texte.split('\n')[0] };
 }
 
+// ---------- Ticket Jira ----------
+// Titre et description du ticket, construits à partir des informations du rapport (syntaxe wiki Jira simple).
+function ticketJira(c, { application, debut }) {
+  const titre = `[${c.id}] ${c.titre} (anomalie ${c.priorite})`;
+  const lignes = [
+    `*Scénario* : ${c.id} · ${c.titre}`,
+    `*Priorité* : ${c.priorite}`,
+    `*Application* : ${application}`,
+    `*Détectée le* : ${dateFr(debut)}, campagne de non-régression automatisée Q-AI`,
+    '',
+  ];
+  if (c.etapes.length) {
+    lignes.push('*Étapes*');
+    c.etapes.forEach((e) => lignes.push(`# ${e.nom}${e.ok ? '' : '  ← échec'}`));
+    lignes.push('');
+  }
+  if (c.attendu.length) {
+    lignes.push('*Résultat attendu (cahier de tests)*');
+    c.attendu.forEach((a) => lignes.push(`- ${a}`));
+    lignes.push('');
+  }
+  if (c.constat) {
+    lignes.push('*Résultat obtenu*');
+    lignes.push(c.constat.texte ? c.constat.texte : `Attendu : ${c.constat.attendu} / Obtenu : ${c.constat.obtenu}`);
+    lignes.push('');
+  }
+  lignes.push('*Preuves* : captures d’écran et trace dans le rapport Q-AI de la campagne.');
+  return { titre, description: lignes.join('\n') };
+}
+
+function lienJira(jira, ticket) {
+  const params = new URLSearchParams({
+    pid: jira.idProjet,
+    issuetype: jira.idTypeTicket,
+    summary: ticket.titre,
+    description: ticket.description,
+  });
+  return `${jira.site.replace(/\/$/, '')}/secure/CreateIssueDetails!init.jspa?${params}`;
+}
+
 // ---------- Page HTML ----------
+const ICONE_TICKET = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>';
 const echap = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const duree = (ms) => (ms < 1000 ? `${Math.round(ms)} ms` : ms < 60000 ? `${(ms / 1000).toFixed(1).replace('.', ',')} s` : `${Math.floor(ms / 60000)} min ${Math.round((ms % 60000) / 1000)} s`);
 const dateFr = (d) => d.toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' });
@@ -156,7 +215,7 @@ function anneau(ok, total) {
   </svg>`;
 }
 
-function page({ titre, application, debut, fin, cas, rapportTechnique }) {
+function page({ titre, application, debut, fin, cas, rapportTechnique, jira }) {
   const ok = cas.filter((c) => c.statut === 'ok').length;
   const ko = cas.filter((c) => c.statut === 'ko').length;
   const ignores = cas.filter((c) => c.statut === 'ignore').length;
@@ -184,6 +243,14 @@ function page({ titre, application, debut, fin, cas, rapportTechnique }) {
     return `<div class="bloc constat"><h4>Résultat constaté</h4>${corps}</div>`;
   };
 
+  const actionsJira = (c) => {
+    const t = ticketJira(c, { application, debut });
+    return `<div class="jira">
+      <a class="bouton-jira" href="${echap(lienJira(jira, t))}" target="_blank" rel="noopener">${ICONE_TICKET} Créer le ticket Jira</a>
+      <button type="button" class="bouton-copier" data-texte="${echap(t.titre + '\n\n' + t.description)}">Copier pour Jira</button>
+    </div>`;
+  };
+
   const fiche = (c) => `<article class="fiche ${c.statut}" id="${echap(c.id)}">
     <header>
       <span class="statut ${c.statut}">${{ ok: 'Conforme', ko: 'Anomalie', ignore: 'Non exécuté' }[c.statut]}</span>
@@ -195,6 +262,7 @@ function page({ titre, application, debut, fin, cas, rapportTechnique }) {
         ${c.etapes.length ? `<div class="bloc"><h4>Étapes</h4><ol class="etapes">${c.etapes.map((e) => `<li class="${e.ok ? 'ok' : 'ko'}"><span>${echap(e.nom)}</span><em>${duree(e.duree)}</em></li>`).join('')}</ol></div>` : ''}
         ${c.attendu.length ? `<div class="bloc"><h4>Résultat attendu (cahier de tests)</h4><ul class="attendu">${c.attendu.map((a) => `<li>${echap(a)}</li>`).join('')}</ul></div>` : ''}
         ${constat(c)}
+        ${c.statut === 'ko' ? actionsJira(c) : ''}
         ${c.erreurBrute ? `<details class="technique"><summary>Détail technique</summary><pre>${echap(c.erreurBrute)}</pre></details>` : ''}
       </div>
       <div class="captures">${c.captures.map((i) => `<figure><a href="${i.src}" target="_blank"><img src="${i.src}" alt="${echap(i.libelle)}" loading="lazy"></a><figcaption>${echap(i.libelle)}</figcaption></figure>`).join('')}</div>
@@ -278,6 +346,12 @@ function page({ titre, application, debut, fin, cas, rapportTechnique }) {
   .ecart span { display: block; font-size: 12px; color: var(--doux); } .ecart strong { font-size: 18px; } .ecart .obtenu { color: var(--ko); }
   details.technique { font-size: 13px; color: var(--doux); } details.technique summary { cursor: pointer; }
   details.technique pre { white-space: pre-wrap; background: var(--nuit-2); color: #e9edf4; padding: 12px; border-radius: 8px; font-size: 12px; overflow: auto; max-height: 260px; }
+  .jira { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
+  .bouton-jira, .bouton-copier { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 13.5px; font-weight: 600; border-radius: 8px; padding: 8px 14px; cursor: pointer; text-decoration: none; }
+  .bouton-jira { background: #0c66e4; color: #fff; border: 1px solid #0c66e4; } .bouton-jira:hover { background: #0055cc; }
+  .bouton-jira svg { width: 15px; height: 15px; }
+  .bouton-copier { background: #fff; color: var(--encre); border: 1px solid var(--trait); } .bouton-copier:hover { border-color: var(--doux); }
+  .bouton-copier.copie { color: var(--ok); border-color: var(--ok); }
   .captures { display: grid; gap: 12px; align-content: start; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
   .captures figure { margin: 0; border: 1px solid var(--trait); border-radius: 10px; overflow: hidden; background: #fafbfc; }
   .captures img { display: block; width: 100%; max-height: 260px; object-fit: cover; object-position: top; }
@@ -291,7 +365,7 @@ function page({ titre, application, debut, fin, cas, rapportTechnique }) {
   @media (max-width: 820px) { .synthese, .fiche-corps { grid-template-columns: 1fr; } .verdict { flex-direction: column; align-items: flex-start; } }
   @media print {
     body { background: #fff; } .bandeau { padding-bottom: 28px; -webkit-print-color-adjust: exact; print-color-adjust: exact; } main { margin-top: 18px; }
-    .carte, .fiche, table { box-shadow: none; break-inside: avoid; } details.technique { display: none; } details.conformes > * { display: block; }
+    .carte, .fiche, table { box-shadow: none; break-inside: avoid; } details.technique, .jira { display: none; } details.conformes > * { display: block; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 </style>
@@ -354,6 +428,22 @@ function page({ titre, application, debut, fin, cas, rapportTechnique }) {
     <span>Traces détaillées pour l’équipe technique : <a href="${echap(rapportTechnique)}">rapport technique</a></span>
   </footer>
 </main>
+<script>
+  // « Copier pour Jira » : copie le titre et la description du ticket, à coller dans Jira.
+  document.querySelectorAll('.bouton-copier').forEach((bouton) => {
+    bouton.addEventListener('click', async () => {
+      const texte = bouton.dataset.texte;
+      try { await navigator.clipboard.writeText(texte); }
+      catch {
+        const zone = document.createElement('textarea');
+        zone.value = texte; document.body.appendChild(zone); zone.select();
+        document.execCommand('copy'); zone.remove();
+      }
+      bouton.textContent = 'Copié ✓'; bouton.classList.add('copie');
+      setTimeout(() => { bouton.textContent = 'Copier pour Jira'; bouton.classList.remove('copie'); }, 2000);
+    });
+  });
+</script>
 </body>
 </html>`;
 }
