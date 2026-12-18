@@ -10,7 +10,7 @@ Le dépôt contient :
 - l'appli desktop (connexion opérateur, liste filtrable des commandes, détail, expédition avec notification) ;
 - 5 tests de l'appli seule (DT-01 à DT-05) et 3 tests d'intégration SIT qui enchaînent site web et appli (SIT-01 à SIT-03), décrits dans `SCENARIOS.md` ;
 - 3 bugs activables par un interrupteur, dont 2 que seuls les tests SIT détectent ;
-- un rapport HTML avec captures d'écran de l'appli et du site à chaque étape clé.
+- un rapport de campagne aux couleurs Q-AI (verdict, anomalies par priorité, attendu / obtenu, captures de l'appli et du site), plus le rapport technique Playwright.
 
 ![Liste des commandes](captures/2-liste.png)
 
@@ -33,7 +33,8 @@ cd QAI-desktop && npm start                 # l'appli desktop, reliée au site
 
 # Pour les tests (le site est démarré tout seul sur le port 3200)
 npm test                                    # les 8 tests : desktop + SIT
-npm run rapport                             # ouvre le rapport HTML
+npm run rapport                             # ouvre le rapport Q-AI dans le navigateur
+npm run rapport:technique                   # rapport technique Playwright (traces)
 ```
 
 Compte opérateur (fictif) : `preparateur@boutique.test` / `Prepa1234!`.
