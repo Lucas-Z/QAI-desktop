@@ -17,7 +17,9 @@ module.exports = defineConfig({
   reporter: [
     ['list'],
     // Rapport client aux couleurs Q-AI (une page HTML, captures à côté) : npm run rapport.
-    ['./rapport-qai.js', { titre: 'Campagne de tests desktop et SIT', application: 'Gestion des commandes (appli desktop) + site e-commerce', dossier: 'rapport-qai' }],
+    ['./rapport-qai.js', { titre: 'Campagne de tests desktop et SIT', application: 'Gestion des commandes (appli desktop) + site e-commerce', dossier: 'rapport-qai' ,
+      // Bouton « Créer le ticket Jira » : Jira du client (valeurs fictives ici, voir README).
+      jira: { site: 'https://votre-equipe.atlassian.net', idProjet: '10000', idTypeTicket: '10004' } }],
     // Rapport technique Playwright (traces pas à pas, pour l'équipe de dev) : npm run rapport:technique.
     ['html', { outputFolder: 'rapport-playwright', open: 'never' }],
   ],
