@@ -34,7 +34,8 @@ module.exports = defineConfig({
     command: 'node server.js',
     cwd: DOSSIER_BOUTIQUE,
     url: `http://localhost:${PORT_BOUTIQUE}`,
-    env: { PORT: String(PORT_BOUTIQUE), BUGS: process.env.BUGS_BOUTIQUE || '' },
+    // Base de la boutique en mémoire : chaque campagne démarre vide et n'écrit rien dans le dossier QAI-demo.
+    env: { PORT: String(PORT_BOUTIQUE), BUGS: process.env.BUGS_BOUTIQUE || '', DB_FICHIER: ':memory:' },
     reuseExistingServer: false,
     stdout: 'pipe',
   },
