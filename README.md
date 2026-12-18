@@ -37,6 +37,8 @@ npm run rapport                             # ouvre le rapport HTML
 ```
 
 Compte opérateur (fictif) : `preparateur@boutique.test` / `Prepa1234!`.
+
+**Après un `git pull` dans QAI-demo, redémarrer la boutique** (Ctrl+C puis `npm start`) : sinon elle tourne avec l'ancien code et l'appli affiche une erreur 404. `npm test` n'est pas concerné, il lance sa propre boutique sur le port 3200.
 Pour que le site soit ailleurs que dans `../QAI-demo`, indiquer son dossier dans `DOSSIER_BOUTIQUE`.
 
 ### Autres commandes

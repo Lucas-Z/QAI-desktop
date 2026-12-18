@@ -35,7 +35,12 @@ async function appelBoutique(chemin, options = {}) {
     return { ok: false, erreur: `Boutique injoignable (${URL_BOUTIQUE}). Lancez-la avec « npm start » dans QAI-demo.` };
   }
   const donnees = await r.json().catch(() => ({}));
-  return r.ok ? { ok: true, donnees } : { ok: false, erreur: donnees.erreur || `Erreur ${r.status}` };
+  if (r.ok) return { ok: true, donnees };
+  if (r.status === 404 && !donnees.erreur) {
+    // La boutique répond mais ne connaît pas l'API back-office : elle tourne avec une ancienne version.
+    return { ok: false, erreur: `La boutique (${URL_BOUTIQUE}) n'a pas l'API back-office : mettez QAI-demo à jour (git pull) puis redémarrez-la (Ctrl+C, puis npm start).` };
+  }
+  return { ok: false, erreur: donnees.erreur || `Erreur ${r.status}` };
 }
 
 ipcMain.handle('infos', () => ({ urlBoutique: URL_BOUTIQUE, bugs }));
