@@ -1,4 +1,5 @@
 node_modules/
 rapport-playwright/
+rapport-qai/
 test-results/
 .DS_Store

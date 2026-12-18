@@ -12,7 +12,8 @@
     "test:desktop": "playwright test --project=desktop",
     "test:sit": "playwright test --project=sit",
     "test:bugs": "cross-env BUGS=tous playwright test",
-    "rapport": "playwright show-report rapport-playwright"
+    "rapport": "node ouvrir-rapport.js",
+    "rapport:technique": "playwright show-report rapport-playwright"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

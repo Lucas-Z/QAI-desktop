@@ -16,6 +16,9 @@ module.exports = defineConfig({
   retries: 0,
   reporter: [
     ['list'],
+    // Rapport client aux couleurs Q-AI (une page HTML, captures à côté) : npm run rapport.
+    ['./rapport-qai.js', { titre: 'Campagne de tests desktop et SIT', application: 'Gestion des commandes (appli desktop) + site e-commerce', dossier: 'rapport-qai' }],
+    // Rapport technique Playwright (traces pas à pas, pour l'équipe de dev) : npm run rapport:technique.
     ['html', { outputFolder: 'rapport-playwright', open: 'never' }],
   ],
   use: {
